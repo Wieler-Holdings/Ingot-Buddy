@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ingot Buddy — Free Live Precious Metals Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0E14',
+            surface: '#141922',
+            surfaceHover: '#1B2230',
+            borderSubtle: '#262F3F',
+            gold: '#D4AF37',
+            silver: '#94A3B8',
+            platinum: '#CBD5E1',
+            palladium: '#A8A29E',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0B0E14;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(20, 25, 34, 0.96), rgba(14, 18, 26, 0.98));
+      border: 1px solid #262F3F;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card:hover {
+      border-color: #364257;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smartphone Mockup styling */
+    .phone-frame {
+      background: linear-gradient(180deg, #1E2430 0%, #0F131A 100%);
+      border: 10px solid #1C212C;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .wallpaper-bg {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(148, 163, 184, 0.16), transparent 50%),
+        linear-gradient(160deg, #0D121D 0%, #141B29 50%, #0B0E14 100%);
+    }
+
+    .widget-dark {
+      background: rgba(20, 25, 34, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #F8FAFC;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .widget-light {
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      color: #0F172A;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .privacy-blur {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+
+    .app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-panel {
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spin-anim {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/92 backdrop-blur-md border-b border-borderSubtle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Brand & Live Connection Badge -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F0D06B] via-gold to-[#9A7B1C] flex items-center justify-center shadow-lg shadow-gold/20">
+              <svg class="w-5 h-5 text-obsidian" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M5 18L7.5 11H16.5L19 18H5ZM8.5 9L10.5 5H13.5L15.5 9H8.5Z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg font-bold tracking-tight text-white leading-none">Ingot <span class="text-gold">Buddy</span></h1>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span id="statusDot" class="inline-block w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="statusLabel" class="text-[11px] font-medium text-slate-400 tracking-wide uppercase">Connecting...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile-only currency toggle -->
+          <div class="flex sm:hidden items-center gap-1.5">
+            <button id="refreshBtnMobile" title="Refresh live prices" class="p-1.5 rounded-lg bg-surface border border-borderSubtle text-slate-300 hover:text-gold transition">
+              <svg id="refreshIconMobile" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+            <div class="flex items-center bg-surface border border-borderSubtle rounded-lg p-0.5">
+              <button data-currency="CAD" class="currency-btn px-2.5 py-1 text-xs font-semibold rounded-md transition">CAD</button>
+              <button data-currency="USD" class="currency-btn px-2.5 py-1 text-xs font-semibold rounded-md transition">USD</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Controls -->
+        <div class="hidden sm:flex items-center gap-3">
+          <button id="refreshBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-borderSubtle hover:border-gold/60 text-xs font-medium text-slate-200 transition">
+            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Refresh Prices</span>
+          </button>
+
+          <div class="flex items-center bg-surface border border-borderSubtle rounded-lg p-0.5">
+            <button data-currency="CAD" class="currency-btn px-3 py-1 text-xs font-semibold rounded-md transition">CAD $</button>
+            <button data-currency="USD" class="currency-btn px-3 py-1 text-xs font-semibold rounded-md transition">USD $</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px pb-0.5" aria-label="Primary Tabs">
+        <button data-tab="spot" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition">
+          Spot Prices
+        </button>
+        <button data-tab="stack" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition flex items-center gap-2">
+          <span>My Stack</span>
+          <span id="stackCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-gold/20 text-gold">0</span>
+        </button>
+        <button data-tab="widget" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition">
+          Widget Preview
+        </button>
+        <button data-tab="buy" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition">
+          Buy Metals
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Toast Notification (no alert() used) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+      <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface border border-gold/40 shadow-2xl text-sm font-medium text-white">
+        <span class="w-2 h-2 rounded-full bg-gold"></span>
+        <span id="toastMessage">Updated</span>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: LIVE SPOT PRICES ==================== -->
+    <section id="tab-spot" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Live Precious Metals Spot</h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Powered by free <code class="text-slate-300">gold-api.com</code> (<span id="spotCurrencyLabel" class="text-slate-200 font-semibold">CAD</span>).
+            Last updated: <span id="lastUpdatedText" class="text-slate-300 font-medium">--</span>
+          </p>
+        </div>
+
+        <!-- Weight Unit Switcher -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400 font-medium">Display:</span>
+          <div class="inline-flex bg-surface border border-borderSubtle rounded-xl p-1">
+            <button data-unit="oz" class="unit-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg transition">oz t (Troy)</button>
+            <button data-unit="g" class="unit-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg transition">g (Grams)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Metal Spot Cards Grid -->
+      <div id="spotCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Quick Portfolio Snapshot Banner -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-gold">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gold">Your Stack Snapshot</p>
+          <p class="text-2xl sm:text-3xl font-bold text-white mt-1" id="bannerStackValue">$0.00</p>
+          <p class="text-xs text-slate-400 mt-0.5">Live estimated melt value across <span id="bannerStackItems">0</span> holding(s).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="switchTab('stack')" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-[#e5c14d] text-obsidian text-sm font-bold transition shadow-lg shadow-gold/15">
+            Manage My Stack →
+          </button>
+          <button onclick="switchTab('widget')" class="px-4 py-2.5 rounded-xl bg-surfaceHover hover:bg-slate-700 border border-borderSubtle text-white text-sm font-semibold transition">
+            Preview Phone Widget
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MY STACK (PORTFOLIO) ==================== -->
+    <section id="tab-stack" class="tab-panel hidden space-y-6">
+      <!-- Summary KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Total Live Melt Value</p>
+          <p id="totalMeltValue" class="text-2xl sm:text-3xl font-bold text-white mt-2">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Current <span class="curr-text">CAD</span> spot valuation</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Total Purchase Cost</p>
+          <p id="totalCostBasis" class="text-2xl sm:text-3xl font-bold text-slate-200 mt-2">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Sum of optional purchase prices</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Unrealized Gain / Loss</p>
+          <p id="totalGainLoss" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-2">$0.00</p>
+          <p id="totalGainLossPct" class="text-xs font-semibold text-emerald-400 mt-1">0.00%</p>
+        </div>
+      </div>
+
+      <!-- Allocation Bar -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-white">Allocation Across Metals</h3>
+          <span class="text-xs text-slate-400">100% private • Saved in your browser <code class="text-slate-300">localStorage</code></span>
+        </div>
+        <div id="allocationBar" class="w-full h-3.5 rounded-full overflow-hidden flex bg-obsidian border border-borderSubtle"></div>
+        <div id="allocationLegend" class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-300"></div>
+      </div>
+
+      <!-- Form + Table Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Add Holding Form -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5 h-fit">
+          <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-gold/20 text-gold flex items-center justify-center text-sm">+</span>
+            Add Holding
+          </h3>
+          <form id="addHoldingForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Metal</label>
+              <select id="holdingMetal" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+                <option value="XAU">Gold (XAU)</option>
+                <option value="XAG">Silver (XAG)</option>
+                <option value="XPT">Platinum (XPT)</option>
+                <option value="XPD">Palladium (XPD)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Item Name</label>
+              <input id="holdingDesc" type="text" required placeholder="e.g., Canadian Gold Maple Leaf" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Weight</label>
+                <input id="holdingWeight" type="number" step="any" min="0.0001" required value="1" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Unit</label>
+                <select id="holdingUnit" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+                  <option value="oz">Troy oz</option>
+                  <option value="g">Grams</option>
+                  <option value="kg">Kilos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Purity</label>
+                <select id="holdingPurity" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+                  <option value="0.9999">.9999 (Fine)</option>
+                  <option value="0.999">.999 (Fine)</option>
+                  <option value="0.925">.925 (Sterling)</option>
+                  <option value="0.9167">22k (.9167)</option>
+                  <option value="0.75">18k (.750)</option>
+                  <option value="0.5833">14k (.583)</option>
+                  <option value="0.4167">10k (.417)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Quantity</label>
+                <input id="holdingQty" type="number" step="1" min="1" required value="1" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">
+                Purchase Cost / Item (<span class="curr-text">CAD</span>, optional)
+              </label>
+              <input id="holdingCost" type="number" step="0.01" min="0" placeholder="Leave blank if unknown" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold" />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gold hover:bg-[#e5c14d] text-obsidian font-bold text-sm transition shadow-lg shadow-gold/15">
+              Save to My Stack
+            </button>
+          </form>
+        </div>
+
+        <!-- Holdings Table -->
+        <div class="lg:col-span-8 glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-base font-bold text-white">Your Holdings</h3>
+            <button id="clearAllBtn" class="text-xs text-slate-400 hover:text-rose-400 transition">Clear All Items</button>
+          </div>
+
+          <div class="overflow-x-auto -mx-5 px-5">
+            <table class="w-full text-left border-collapse min-w-[560px]">
+              <thead>
+                <tr class="border-b border-borderSubtle text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th class="pb-3 pr-3">Item</th>
+                  <th class="pb-3 px-3">Qty × Weight</th>
+                  <th class="pb-3 px-3">Purity</th>
+                  <th class="pb-3 px-3 text-right">Est. Value</th>
+                  <th class="pb-3 px-3 text-right">Gain / Loss</th>
+                  <th class="pb-3 pl-3 text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="holdingsTableBody" class="divide-y divide-borderSubtle/60 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="emptyStackState" class="hidden py-12 text-center text-slate-400 text-sm">
+            Your stack is empty. Add your first coin, bar, or piece of jewelry on the left.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WIDGET PREVIEW ==================== -->
+    <section id="tab-widget" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Controls -->
+        <div class="lg:col-span-5 space-y-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Phone Home Screen Widget</h2>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+              Interactive preview of how Ingot Buddy appears on iOS or Android home screens with live spot prices and your private stack value.
+            </p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-5">
+            <!-- Size Selector -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Widget Size</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-wsize="small" class="wsize-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition">Small (2×2)</button>
+                <button data-wsize="medium" class="wsize-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition">Medium (4×2)</button>
+                <button data-wsize="large" class="wsize-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition">Large (4×4)</button>
+              </div>
+            </div>
+
+            <!-- Theme Selector -->
+            <div class="pt-4 border-t border-borderSubtle">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Widget Theme</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button data-wtheme="dark" class="wtheme-btn py-2 px-3 rounded-xl text-xs font-semibold border transition">🌙 Dark Mode</button>
+                <button data-wtheme="light" class="wtheme-btn py-2 px-3 rounded-xl text-xs font-semibold border transition">☀️ Light Mode</button>
+              </div>
+            </div>
+
+            <!-- Privacy Toggle -->
+            <div class="flex items-center justify-between pt-4 border-t border-borderSubtle">
+              <div>
+                <p class="text-sm font-medium text-white">Privacy Mode</p>
+                <p class="text-xs text-slate-400">Blur dollar totals in public</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input id="widgetPrivacyToggle" type="checkbox" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold"></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-surface/60 border border-borderSubtle text-xs text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Zero-cost tip:</strong> Because widgets only need to refresh every 15–30 minutes to save battery, they stay well within free API limits.
+          </div>
+        </div>
+
+        <!-- Smartphone Mockup -->
+        <div class="lg:col-span-7 flex justify-center">
+          <div class="phone-frame w-[310px] sm:w-[345px] rounded-[46px] p-3 relative">
+            <!-- Dynamic Island -->
+            <div class="w-24 h-6 bg-black rounded-full mx-auto mb-2 flex items-center justify-end px-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-700"></span>
+            </div>
+
+            <!-- Screen -->
+            <div class="wallpaper-bg rounded-[34px] p-4 min-h-[550px] flex flex-col justify-between overflow-hidden">
+              <div>
+                <!-- Status Bar -->
+                <div class="flex items-center justify-between text-[11px] font-semibold text-white/90 px-2 mb-5">
+                  <span id="phoneClock">9:41</span>
+                  <div class="flex items-center gap-1.5">
+                    <span>5G</span>
+                    <div class="w-5 h-2.5 rounded-sm border border-white/70 p-[1px] flex items-center">
+                      <div class="w-3/4 h-full bg-white rounded-[1px]"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dynamic Widget Preview -->
+                <div id="widgetPreviewContainer" class="mb-5"></div>
+
+                <!-- Mock Home Screen Icons -->
+                <div class="grid grid-cols-4 gap-4 px-1 opacity-75">
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="app-icon flex items-center justify-center text-lg">📈</div>
+                    <span class="text-[10px] text-slate-300">Stocks</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="app-icon flex items-center justify-center text-lg">🏦</div>
+                    <span class="text-[10px] text-slate-300">Bank</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="app-icon flex items-center justify-center text-lg">🗓️</div>
+                    <span class="text-[10px] text-slate-300">Calendar</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="app-icon flex items-center justify-center text-lg">⚙️</div>
+                    <span class="text-[10px] text-slate-300">Settings</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dock -->
+              <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-3xl p-2.5 flex items-center justify-around mt-6">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/80 flex items-center justify-center text-lg">📞</div>
+                <div class="w-11 h-11 rounded-2xl bg-sky-500/80 flex items-center justify-center text-lg">💬</div>
+                <div class="w-11 h-11 rounded-2xl bg-gold/90 flex items-center justify-center text-lg shadow-lg shadow-gold/30">🥇</div>
+                <div class="w-11 h-11 rounded-2xl bg-slate-600/80 flex items-center justify-center text-lg">🧭</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BUY METALS (DEALER HUB) ==================== -->
+    <section id="tab-buy" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Buy Precious Metals</h2>
+          <p class="text-sm text-slate-400 mt-1">Quick links to reputable bullion dealers. Compare premiums & shipping before purchasing.</p>
+        </div>
+
+        <!-- Region Filter -->
+        <div class="inline-flex bg-surface border border-borderSubtle rounded-xl p-1 w-fit">
+          <button data-region="ALL" class="region-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg transition">All</button>
+          <button data-region="CA" class="region-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg transition">🇨🇦 Canada</button>
+          <button data-region="US" class="region-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg transition">🇺🇸 USA</button>
+        </div>
+      </div>
+
+      <div id="dealersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+
+      <!-- Affiliate-Ready Disclaimer -->
+      <div class="p-4 rounded-xl bg-surface/60 border border-borderSubtle text-xs text-slate-400 flex items-start gap-3">
+        <span class="text-gold text-base leading-none">ℹ️</span>
+        <p>
+          <strong class="text-slate-200">Disclosure & affiliate note:</strong> Links above open external bullion dealer websites directly. Ingot Buddy does not process payments or store payment details. Some dealer links may become affiliate links in future releases to help keep the app 100% free.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-borderSubtle py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Ingot Buddy • Free live data via <code class="text-slate-400">api.gold-api.com</code> with offline fallback.</p>
+      <p>Portfolio data stored privately in your browser (<code class="text-slate-400">localStorage</code>).</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // CONSTANTS & STATE
+    // =========================================================
+    const TROY_OZ_TO_GRAMS = 31.1034768;
+    const KG_TO_TROY_OZ = 32.1507466;
+    const STACK_STORAGE_KEY = 'ingotbuddy_stack_v2';
+    const CACHE_STORAGE_KEY = 'ingotbuddy_price_cache_v1';
+
+    let state = {
+      currency: 'CAD',      // 'CAD' | 'USD'
+      unit: 'oz',           // 'oz' | 'g'
+      activeTab: 'spot',    // 'spot' | 'stack' | 'widget' | 'buy'
+      widgetSize: 'medium', // 'small' | 'medium' | 'large'
+      widgetTheme: 'dark',  // 'dark' | 'light'
+      widgetPrivacy: false,
+      dealerRegion: 'ALL',
+      connection: 'loading', // 'live' | 'fallback' | 'loading'
+      lastUpdated: null,
+      isFetching: false
+    };
+
+    // Baseline fallback prices if offline/rate-limited
+    const FALLBACK_PRICES = {
+      CAD: { XAU: 3680.50, XAG: 42.85, XPT: 1315.40, XPD: 1348.20 },
+      USD: { XAU: 2648.50, XAG: 30.82, XPT: 942.40, XPD: 968.75 }
+    };
+
+    const metalMeta = {
+      XAU: { symbol: 'XAU', name: 'Gold', color: '#D4AF37', bgTint: 'rgba(212, 175, 55, 0.14)' },
+      XAG: { symbol: 'XAG', name: 'Silver', color: '#94A3B8', bgTint: 'rgba(148, 163, 184, 0.14)' },
+      XPT: { symbol: 'XPT', name: 'Platinum', color: '#CBD5E1', bgTint: 'rgba(203, 213, 225, 0.12)' },
+      XPD: { symbol: 'XPD', name: 'Palladium', color: '#A8A29E', bgTint: 'rgba(168, 162, 158, 0.14)' }
+    };
+
+    // Live price store: prices[currency][symbol] = number
+    let prices = loadPriceCache();
+
+    // 2 sample holdings shown only when localStorage is empty
+    const SAMPLE_HOLDINGS = [
+      {
+        id: 'sample-1',
+        metal: 'XAU',
+        description: 'Canadian Gold Maple Leaf',
+        weight: 1,
+        unit: 'oz',
+        purity: 0.9999,
+        qty: 1,
+        costCurrency: 'CAD',
+        costPerItem: 3350.00
+      },
+      {
+        id: 'sample-2',
+        metal: 'XAG',
+        description: 'Canadian Silver Maple Leaf',
+        weight: 1,
+        unit: 'oz',
+        purity: 0.9999,
+        qty: 10,
+        costCurrency: 'CAD',
+        costPerItem: 38.00
+      }
+    ];
+
+    const dealers = [
+      {
+        name: 'Silver Gold Bull',
+        country: 'CA',
+        regionLabel: 'Canada',
+        url: 'https://silvergoldbull.ca',
+        note: 'CAD pricing • Free shipping thresholds',
+        tags: ['Alberta-Based', 'Low Premiums', 'CAD Friendly']
+      },
+      {
+        name: 'Sprott Money',
+        country: 'CA',
+        regionLabel: 'Canada',
+        url: 'https://www.sprottmoney.com',
+        note: 'CAD & USD • Canadian vault storage',
+        tags: ['Coins & Bars', 'Trusted Canadian', 'CAD Friendly']
+      },
+      {
+        name: 'Bullion Mart',
+        country: 'CA',
+        regionLabel: 'Canada',
+        url: 'https://bullionmart.ca',
+        note: 'Authorized RCM distributor in Canada',
+        tags: ['CAD Pricing', 'Bars & Coins', 'Fast Shipping']
+      },
+      {
+        name: 'TD Precious Metals',
+        country: 'CA',
+        regionLabel: 'Canada',
+        url: 'https://preciousmetals.td.com',
+        note: 'CAD • Pickup at TD bank branches',
+        tags: ['Bank-Backed', 'Branch Pickup', 'RCM Products']
+      },
+      {
+        name: 'Kitco',
+        country: 'CA',
+        regionLabel: 'Canada',
+        url: 'https://online.kitco.com',
+        note: 'Montreal-based • CAD & USD global dealer',
+        tags: ['Market Leader', 'Live Charts', 'CAD & USD']
+      },
+      {
+        name: 'JM Bullion',
+        country: 'US',
+        regionLabel: 'USA',
+        url: 'https://www.jmbullion.com',
+        note: 'USD • Large US inventory & deals',
+        tags: ['Competitive Pricing', 'US Shipping', 'Bulk Deals']
+      },
+      {
+        name: 'APMEX',
+        country: 'US',
+        regionLabel: 'USA',
+        url: 'https://www.apmex.com',
+        note: 'USD • Ships to Canada & worldwide',
+        tags: ['Huge Selection', 'Collector Coins', 'Global Shipping']
+      },
+      {
+        name: 'SD Bullion',
+        country: 'US',
+        regionLabel: 'USA',
+        url: 'https://sdbullion.com',
+        note: 'USD • Known for low premiums',
+        tags: ['Low Premiums', 'Bars & Rounds', 'Direct Dealer']
+      }
+    ];
+
+    let holdings = loadHoldings();
+
+    // =========================================================
+    // STORAGE HELPERS
+    // =========================================================
+    function loadPriceCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.CAD && parsed.USD) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(FALLBACK_PRICES));
+    }
+
+    function savePriceCache() {
+      try {
+        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(prices));
+      } catch (e) {}
+    }
+
+    function loadHoldings() {
+      try {
+        const raw = localStorage.getItem(STACK_STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      // Pre-populate with 2 sample items only if localStorage has never been saved
+      return JSON.parse(JSON.stringify(SAMPLE_HOLDINGS));
+    }
+
+    function saveHoldings() {
+      try {
+        localStorage.setItem(STACK_STORAGE_KEY, JSON.stringify(holdings));
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // LIVE API INTEGRATION (api.gold-api.com - FREE, NO KEY)
+    // =========================================================
+    async function fetchLivePrices(showFeedback = false) {
+      if (state.isFetching) return;
+      state.isFetching = true;
+      setRefreshSpin(true);
+
+      const symbols = ['XAU', 'XAG', 'XPT', 'XPD'];
+      const curr = state.currency;
+      let successCount = 0;
+      let latestApiTimestamp = null;
+
+      try {
+        const results = await Promise.allSettled(
+          symbols.map(sym =>
+            fetch(`https://api.gold-api.com/price/${sym}/${curr}`, { cache: 'no-store' })
+              .then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+              })
+          )
+        );
+
+        results.forEach((result, i) => {
+          const sym = symbols[i];
+          if (result.status === 'fulfilled' && result.value && typeof result.value.price === 'number') {
+            prices[curr][sym] = result.value.price;
+            successCount++;
+            if (result.value.updatedAt) {
+              latestApiTimestamp = new Date(result.value.updatedAt);
+            }
+          }
+        });
+
+        if (successCount > 0) {
+          state.connection = 'live';
+          state.lastUpdated = latestApiTimestamp || new Date();
+          savePriceCache();
+          if (showFeedback) showToast(`Live ${curr} spot prices updated`);
+        } else {
+          throw new Error('No live prices returned');
+        }
+      } catch (err) {
+        console.warn('Gold API unreachable, using fallback/cached prices:', err);
+        state.connection = 'fallback';
+        if (!state.lastUpdated) state.lastUpdated = new Date();
+        if (showFeedback) showToast('Offline / rate-limited — showing cached prices');
+      } finally {
+        state.isFetching = false;
+        setRefreshSpin(false);
+        renderControls();
+        renderAll();
+      }
+    }
+
+    function setRefreshSpin(spinning) {
+      const i1 = document.getElementById('refreshIcon');
+      const i2 = document.getElementById('refreshIconMobile');
+      if (spinning) {
+        i1?.classList.add('spin-anim');
+        i2?.classList.add('spin-anim');
+      } else {
+        i1?.classList.remove('spin-anim');
+        i2?.classList.remove('spin-anim');
+      }
+    }
+
+    // =========================================================
+    // CALCULATION & FORMATTING HELPERS
+    // =========================================================
+    function formatMoney(amount, decimals = 2) {
+      return new Intl.NumberFormat('en-CA', {
+        style: 'currency',
+        currency: state.currency,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(amount);
+    }
+
+    function getUnitMultiplier() {
+      return state.unit === 'g' ? (1 / TROY_OZ_TO_GRAMS) : 1;
+    }
+
+    function getHoldingTroyOz(h) {
+      let oz = h.weight;
+      if (h.unit === 'g') oz = h.weight / TROY_OZ_TO_GRAMS;
+      if (h.unit === 'kg') oz = h.weight * KG_TO_TROY_OZ;
+      return oz * h.purity * h.qty;
+    }
+
+    function getHoldingValue(h) {
+      return getHoldingTroyOz(h) * prices[state.currency][h.metal];
+    }
+
+    // Approximate FX ratio using live gold CAD/USD prices when converting cost basis
+    function convertCostCurrency(amount, fromCurr, toCurr) {
+      if (fromCurr === toCurr) return amount;
+      const cadPerUsd = prices.CAD.XAU / prices.USD.XAU || 1.38;
+      return fromCurr === 'USD' ? amount * cadPerUsd : amount / cadPerUsd;
+    }
+
+    function getPortfolioStats() {
+      let totalValue = 0;
+      let totalCost = 0;
+      let costCount = 0;
+      const byMetal = { XAU: 0, XAG: 0, XPT: 0, XPD: 0 };
+
+      holdings.forEach(h => {
+        const val = getHoldingValue(h);
+        totalValue += val;
+        byMetal[h.metal] += val;
+        if (h.costPerItem !== null && h.costPerItem !== undefined && h.costPerItem > 0) {
+          const converted = convertCostCurrency(h.costPerItem, h.costCurrency || 'CAD', state.currency);
+          totalCost += converted * h.qty;
+          costCount++;
+        }
+      });
+
+      const gain = costCount > 0 ? totalValue - totalCost : 0;
+      const gainPct = totalCost > 0 ? (gain / totalCost) * 100 : 0;
+      return { totalValue, totalCost, gain, gainPct, byMetal, costCount };
+    }
+
+    function formatTimestamp(date) {
+      if (!date) return '--';
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2600);
+    }
+
+    // =========================================================
+    // RENDER FUNCTIONS
+    // =========================================================
+    function renderControls() {
+      // Status badge
+      const dot = document.getElementById('statusDot');
+      const label = document.getElementById('statusLabel');
+      if (state.connection === 'live') {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        label.className = 'text-[11px] font-semibold text-emerald-400 tracking-wide uppercase';
+        label.textContent = 'Live Feed';
+      } else if (state.connection === 'fallback') {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+        label.className = 'text-[11px] font-semibold text-amber-400 tracking-wide uppercase';
+        label.textContent = 'Offline Fallback';
+      } else {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-slate-400 animate-pulse';
+        label.className = 'text-[11px] font-medium text-slate-400 tracking-wide uppercase';
+        label.textContent = 'Connecting...';
+      }
+
+      document.querySelectorAll('.currency-btn').forEach(btn => {
+        const active = btn.dataset.currency === state.currency;
+        btn.className = `currency-btn px-3 py-1 text-xs font-semibold rounded-md transition ${
+          active ? 'bg-gold text-obsidian shadow-sm' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      document.getElementById('spotCurrencyLabel').textContent = state.currency;
+      document.querySelectorAll('.curr-text').forEach(el => el.textContent = state.currency);
+
+      document.querySelectorAll('.unit-btn').forEach(btn => {
+        const active = btn.dataset.unit === state.unit;
+        btn.className = `unit-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg transition ${
+          active ? 'bg-surfaceHover text-white border border-slate-600' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition flex items-center gap-2 ${
+          active ? 'border-gold text-gold' : 'border-transparent text-slate-400 hover:text-slate-200'
+        }`;
+      });
+
+      document.getElementById('stackCountBadge').textContent = holdings.length;
+    }
+
+    function renderSpotCards() {
+      const grid = document.getElementById('spotCardsGrid');
+      const mult = getUnitMultiplier();
+      const unitStr = state.unit === 'g' ? 'g' : 'oz t';
+      const updatedStr = formatTimestamp(state.lastUpdated);
+
+      grid.innerHTML = Object.values(metalMeta).map(m => {
+        const spotOz = prices[state.currency][m.symbol];
+        const displayPrice = spotOz * mult;
+        const perGram = spotOz / TROY_OZ_TO_GRAMS;
+
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs tracking-wider" style="background: ${m.bgTint}; color: ${m.color}; border: 1px solid ${m.color}40;">
+                  ${m.symbol}
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-white leading-tight">${m.name}</h3>
+                  <p class="text-xs text-slate-400">per ${unitStr}</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-md border ${
+                state.connection === 'live'
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                  : 'bg-amber-500/10 border-amber-500/20 text-amber-400'
+              }">
+                ${state.connection === 'live' ? 'LIVE' : 'CACHED'}
+              </span>
+            </div>
+
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                ${formatMoney(displayPrice)}
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5">
+                Per gram: <span class="text-slate-200 font-medium">${formatMoney(perGram)}</span>
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-borderSubtle/60 text-[11px] text-slate-500">
+              <span>${m.symbol}/${state.currency}</span>
+              <span>Updated ${updatedStr}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('lastUpdatedText').textContent = updatedStr;
+
+      const stats = getPortfolioStats();
+      document.getElementById('bannerStackValue').textContent = formatMoney(stats.totalValue);
+      document.getElementById('bannerStackItems').textContent = holdings.length;
+    }
+
+    function renderStack() {
+      const stats = getPortfolioStats();
+      document.getElementById('totalMeltValue').textContent = formatMoney(stats.totalValue);
+      document.getElementById('totalCostBasis').textContent = formatMoney(stats.totalCost);
+
+      const glEl = document.getElementById('totalGainLoss');
+      const glPctEl = document.getElementById('totalGainLossPct');
+      const up = stats.gain >= 0;
+      const color = up ? 'text-emerald-400' : 'text-rose-400';
+
+      glEl.textContent = (up ? '+' : '') + formatMoney(stats.gain);
+      glEl.className = `text-2xl sm:text-3xl font-bold mt-2 ${color}`;
+      glPctEl.textContent = stats.costCount > 0
+        ? `${up ? '+' : ''}${stats.gainPct.toFixed(2)}% overall`
+        : 'Add optional purchase costs to track P/L';
+      glPctEl.className = `text-xs font-semibold mt-1 ${stats.costCount > 0 ? color : 'text-slate-400'}`;
+
+      // Allocation bar
+      const bar = document.getElementById('allocationBar');
+      const legend = document.getElementById('allocationLegend');
+      if (stats.totalValue > 0) {
+        bar.innerHTML = Object.keys(stats.byMetal).map(sym => {
+          const pct = (stats.byMetal[sym] / stats.totalValue) * 100;
+          if (pct <= 0) return '';
+          return `<div style="width:${pct}%; background-color:${metalMeta[sym].color};" title="${metalMeta[sym].name}: ${pct.toFixed(1)}%"></div>`;
+        }).join('');
+
+        legend.innerHTML = Object.keys(stats.byMetal).map(sym => {
+          const pct = (stats.byMetal[sym] / stats.totalValue) * 100;
+          if (pct <= 0) return '';
+          return `
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color:${metalMeta[sym].color}"></span>
+              <span class="font-medium text-white">${metalMeta[sym].name}</span>
+              <span class="text-slate-400">${pct.toFixed(1)}%</span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        bar.innerHTML = '';
+        legend.innerHTML = '<span class="text-slate-500">Add holdings to see your metal allocation breakdown.</span>';
+      }
+
+      // Holdings table
+      const tbody = document.getElementById('holdingsTableBody');
+      const empty = document.getElementById('emptyStackState');
+      if (holdings.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = holdings.map(h => {
+          const m = metalMeta[h.metal];
+          const val = getHoldingValue(h);
+          const hasCost = h.costPerItem !== null && h.costPerItem !== undefined && h.costPerItem > 0;
+          const totalCost = hasCost ? convertCostCurrency(h.costPerItem, h.costCurrency || 'CAD', state.currency) * h.qty : 0;
+          const gain = hasCost ? val - totalCost : 0;
+          const gainPct = hasCost && totalCost > 0 ? (gain / totalCost) * 100 : 0;
+          const isUp = gain >= 0;
+
+          return `
+            <tr class="hover:bg-surfaceHover/60 transition">
+              <td class="py-3.5 pr-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${m.color}"></span>
+                  <div>
+                    <div class="font-semibold text-white">${escapeHtml(h.description)}</div>
+                    <div class="text-xs text-slate-400">${m.name} (${m.symbol})</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-3 text-slate-300 whitespace-nowrap">
+                ${h.qty} × ${h.weight} ${h.unit === 'oz' ? 'oz t' : h.unit}
+              </td>
+              <td class="py-3.5 px-3 text-slate-400">${h.purity}</td>
+              <td class="py-3.5 px-3 text-right font-semibold text-white whitespace-nowrap">${formatMoney(val)}</td>
+              <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                ${hasCost
+                  ? `<div class="font-medium ${isUp ? 'text-emerald-400' : 'text-rose-400'}">${isUp ? '+' : ''}${formatMoney(gain)}</div>
+                     <div class="text-[11px] ${isUp ? 'text-emerald-400/80' : 'text-rose-400/80'}">${isUp ? '+' : ''}${gainPct.toFixed(1)}%</div>`
+                  : `<span class="text-xs text-slate-500">—</span>`
+                }
+              </td>
+              <td class="py-3.5 pl-3 text-right">
+                <button onclick="deleteHolding('${h.id}')" title="Delete item" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                  ✕
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderWidgetPreview() {
+      // Buttons
+      document.querySelectorAll('.wsize-btn').forEach(btn => {
+        const active = btn.dataset.wsize === state.widgetSize;
+        btn.className = `wsize-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition ${
+          active ? 'bg-gold/15 border-gold text-gold' : 'bg-obsidian border-borderSubtle text-slate-400 hover:text-white'
+        }`;
+      });
+      document.querySelectorAll('.wtheme-btn').forEach(btn => {
+        const active = btn.dataset.wtheme === state.widgetTheme;
+        btn.className = `wtheme-btn py-2 px-3 rounded-xl text-xs font-semibold border transition ${
+          active ? 'bg-gold/15 border-gold text-gold' : 'bg-obsidian border-borderSubtle text-slate-400 hover:text-white'
+        }`;
+      });
+
+      const isLight = state.widgetTheme === 'light';
+      const themeClass = isLight ? 'widget-light' : 'widget-dark';
+      const mutedText = isLight ? 'text-slate-500' : 'text-slate-400';
+      const primaryText = isLight ? 'text-slate-900' : 'text-white';
+      const innerCard = isLight ? 'bg-slate-200/70 border-slate-300/60' : 'bg-black/25 border-white/5';
+      const divider = isLight ? 'border-slate-300/70' : 'border-white/10';
+      const blurClass = state.widgetPrivacy ? 'privacy-blur' : '';
+
+      const stats = getPortfolioStats();
+      const goldSpot = prices[state.currency].XAU;
+      const silverSpot = prices[state.currency].XAG;
+      const updatedStr = formatTimestamp(state.lastUpdated);
+
+      const container = document.getElementById('widgetPreviewContainer');
+
+      if (state.widgetSize === 'small') {
+        container.innerHTML = `
+          <div class="${themeClass} rounded-[24px] p-4 w-[160px] h-[160px] mx-auto flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold tracking-wider uppercase text-gold">Gold • ${state.currency}</span>
+              <span class="w-2 h-2 rounded-full ${state.connection === 'live' ? 'bg-emerald-400' : 'bg-amber-400'}"></span>
+            </div>
+            <div>
+              <div class="text-xl font-extrabold ${primaryText} leading-none">${formatMoney(goldSpot, 0)}</div>
+              <div class="text-[10px] ${mutedText} mt-1">per troy oz</div>
+            </div>
+            <div class="text-[9px] ${mutedText} flex items-center justify-between pt-2 border-t ${divider}">
+              <span>Stack</span>
+              <span class="font-bold ${primaryText} ${blurClass}">${formatMoney(stats.totalValue, 0)}</span>
+            </div>
+          </div>
+        `;
+      } else if (state.widgetSize === 'medium') {
+        container.innerHTML = `
+          <div class="${themeClass} rounded-[24px] p-4 w-full">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-bold tracking-wider uppercase text-gold">Ingot Buddy • ${state.currency}</span>
+              <span class="text-[9px] ${mutedText}">${updatedStr}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="${innerCard} rounded-xl p-2.5 border">
+                <div class="text-[10px] font-bold text-gold">GOLD (XAU)</div>
+                <div class="text-base font-extrabold ${primaryText} mt-1">${formatMoney(goldSpot, 0)}</div>
+              </div>
+              <div class="${innerCard} rounded-xl p-2.5 border">
+                <div class="text-[10px] font-bold ${mutedText}">SILVER (XAG)</div>
+                <div class="text-base font-extrabold ${primaryText} mt-1">${formatMoney(silverSpot, 2)}</div>
+              </div>
+            </div>
+            <div class="pt-2.5 mt-2.5 border-t ${divider} flex items-center justify-between">
+              <span class="text-[10px] ${mutedText} uppercase tracking-wider font-semibold">My Stack Value</span>
+              <span class="text-sm font-extrabold text-gold ${blurClass}">${formatMoney(stats.totalValue, 0)}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        const rows = Object.values(metalMeta).map(m => `
+          <div class="flex items-center justify-between py-2 border-b ${divider} last:border-0">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${m.color}"></span>
+              <span class="text-xs font-semibold ${primaryText}">${m.name}</span>
+            </div>
+            <div class="text-xs font-bold ${primaryText}">${formatMoney(prices[state.currency][m.symbol], m.symbol === 'XAG' ? 2 : 0)}</div>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="${themeClass} rounded-[26px] p-4 w-full">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-gold">Ingot Buddy</span>
+              <span class="text-[9px] ${mutedText}">${state.currency} • ${updatedStr}</span>
+            </div>
+            <div class="space-y-0.5">${rows}</div>
+            <div class="mt-3 pt-3 border-t ${divider} flex items-center justify-between">
+              <div>
+                <div class="text-[10px] ${mutedText} uppercase tracking-wider">Portfolio Summary</div>
+                <div class="text-[10px] ${mutedText}">${holdings.length} holding(s)</div>
+              </div>
+              <div class="text-base font-extrabold text-gold ${blurClass}">${formatMoney(stats.totalValue, 0)}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderDealers() {
+      document.querySelectorAll('.region-btn').forEach(btn => {
+        const active = btn.dataset.region === state.dealerRegion;
+        btn.className = `region-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg transition ${
+          active ? 'bg-surfaceHover text-white border border-slate-600' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      const filtered = state.dealerRegion === 'ALL'
+        ? dealers
+        : dealers.filter(d => d.country === state.dealerRegion);
+
+      document.getElementById('dealersGrid').innerHTML = filtered.map(d => `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="text-base font-bold text-white">${d.name}</h3>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-surfaceHover border border-borderSubtle text-slate-300">
+                ${d.country === 'CA' ? '🇨🇦' : '🇺🇸'} ${d.regionLabel}
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">${d.note}</p>
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              ${d.tags.map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-obsidian border border-borderSubtle text-slate-400">${t}</span>`).join('')}
+            </div>
+          </div>
+
+          <a href="${d.url}" target="_blank" rel="noopener noreferrer"
+             class="w-full py-2.5 rounded-xl bg-surfaceHover hover:bg-gold hover:text-obsidian border border-borderSubtle hover:border-gold text-white text-sm font-semibold text-center transition flex items-center justify-center gap-2">
+            Visit Store
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderSpotCards();
+      renderStack();
+      renderWidgetPreview();
+      renderDealers();
+    }
+
+    // =========================================================
+    // ACTIONS & EVENT LISTENERS
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      renderControls();
+      renderAll();
+    }
+
+    function deleteHolding(id) {
+      holdings = holdings.filter(h => h.id !== id);
+      saveHoldings();
+      renderControls();
+      renderAll();
+      showToast('Holding removed');
+    }
+
+    document.querySelectorAll('.currency-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.currency === btn.dataset.currency) return;
+        state.currency = btn.dataset.currency;
+        renderControls();
+        renderAll();
+        fetchLivePrices(false);
+      });
+    });
+
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = btn.dataset.unit;
+        renderControls();
+        renderSpotCards();
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.wsize-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.widgetSize = btn.dataset.wsize;
+        renderWidgetPreview();
+      });
+    });
+
+    document.querySelectorAll('.wtheme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.widgetTheme = btn.dataset.wtheme;
+        renderWidgetPreview();
+      });
+    });
+
+    document.getElementById('widgetPrivacyToggle').addEventListener('change', (e) => {
+      state.widgetPrivacy = e.target.checked;
+      renderWidgetPreview();
+    });
+
+    document.querySelectorAll('.region-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.dealerRegion = btn.dataset.region;
+        renderDealers();
+      });
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => fetchLivePrices(true));
+    document.getElementById('refreshBtnMobile').addEventListener('click', () => fetchLivePrices(true));
+
+    document.getElementById('addHoldingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const metal = document.getElementById('holdingMetal').value;
+      const description = document.getElementById('holdingDesc').value.trim();
+      const weight = parseFloat(document.getElementById('holdingWeight').value);
+      const unit = document.getElementById('holdingUnit').value;
+      const purity = parseFloat(document.getElementById('holdingPurity').value);
+      const qty = parseInt(document.getElementById('holdingQty').value, 10);
+      const costRaw = document.getElementById('holdingCost').value;
+      const costPerItem = costRaw !== '' ? parseFloat(costRaw) : null;
+
+      if (!description || isNaN(weight) || weight <= 0 || isNaN(qty) || qty <= 0) return;
+
+      holdings.unshift({
+        id: 'item-' + Date.now(),
+        metal,
+        description,
+        weight,
+        unit,
+        purity,
+        qty,
+        costCurrency: state.currency,
+        costPerItem
+      });
+
+      saveHoldings();
+      e.target.reset();
+      document.getElementById('holdingWeight').value = '1';
+      document.getElementById('holdingQty').value = '1';
+      renderControls();
+      renderAll();
+      showToast(`Added ${qty} × ${description}`);
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      holdings = [];
+      saveHoldings();
+      renderControls();
+      renderAll();
+      showToast('All holdings cleared');
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('phoneClock').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    // Boot
+    renderControls();
+    renderAll();
+    updateClock();
+    fetchLivePrices(false);
+    setInterval(updateClock, 30000);
+  </script>
+</body>
+</html>
